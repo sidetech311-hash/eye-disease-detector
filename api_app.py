@@ -50,7 +50,19 @@ async def analyze_eye(file: UploadFile = File(...)):
         input_batch = np.expand_dims(tf_keras.applications.efficientnet.preprocess_input(img_res.astype(np.float32)), 0)
         preds = model.predict(input_batch)
         idx = np.argmax(preds[0])
-        return {"condition": classes[idx].title(), "confidence": f"{float(preds[0][idx]):.2%}"}
+        confidence = float(preds[0][idx])
+
+        condition = classes[idx].title()
+        warning = None
+        if confidence < 0.50:
+            condition = "Uncertain / Non-Diagnostic"
+            warning = "Low confidence detection (<50%). Image may not be a valid retinal fundus scan or requires specialist review."
+
+        return {
+            "condition": condition,
+            "confidence": f"{confidence:.2%}",
+            "warning": warning
+        }
     finally:
         if os.path.exists(temp_path): os.remove(temp_path)
         import gc

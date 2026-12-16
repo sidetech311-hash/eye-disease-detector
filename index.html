@@ -76,6 +76,9 @@
                         <span id="resConfidence" class="text-xl font-bold text-emerald-400 mt-1 block">-</span>
                     </div>
                 </div>
+                <div id="warningBox" class="hidden mt-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 text-xs">
+                    <span id="resWarning"></span>
+                </div>
             </div>
         </div>
     </main>
@@ -132,6 +135,16 @@
                 if (response.ok) {
                     document.getElementById('resCondition').textContent = data.condition;
                     document.getElementById('resConfidence').textContent = data.confidence;
+
+                    const warningBox = document.getElementById('warningBox');
+                    const resWarning = document.getElementById('resWarning');
+                    if (data.warning) {
+                        resWarning.textContent = data.warning;
+                        warningBox.classList.remove('hidden');
+                    } else {
+                        warningBox.classList.add('hidden');
+                    }
+
                     document.getElementById('resultCard').classList.remove('hidden');
                 } else {
                     alert('Error: ' + (data.detail || 'Analysis failed'));
