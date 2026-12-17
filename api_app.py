@@ -10,7 +10,7 @@ import json
 import requests
 import datetime
 
-app = FastAPI(title="EyeCare AI API")
+app = FastAPI(title="EyeCare AI API - Cognivita Tech Solutions")
 
 # --- 🛡️ CORS FIX (Allows UI to talk to API) ---
 app.add_middleware(

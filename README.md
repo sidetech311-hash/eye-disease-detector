@@ -38,5 +38,6 @@ python api_app.py
 Operating in partnership with major clinical networks in **Accra, Ghana**.
 
 ---
+**Developed by**: Cognivita Tech Solutions  
 **Founder & Lead Developer**: Hayford Kofi Quaye  
 **Location**: Accra, Ghana
