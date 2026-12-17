@@ -111,21 +111,23 @@
         }
 
         async function loadSampleScan() {
-            const sampleUrl = "https://upload.wikimedia.org/wikipedia/commons/9/9f/Fundus_photograph_of_normal_left_eye.jpg";
+            const apiUrl = document.getElementById('apiUrl').value;
+            const sampleUrl = `${apiUrl}/sample/`;
             try {
-                document.getElementById('loadingText').textContent = "Loading sample retinal scan...";
+                document.getElementById('loadingText').textContent = "Loading sample retinal scan from server...";
                 document.getElementById('loading').classList.remove('hidden');
 
                 const response = await fetch(sampleUrl);
+                if (!response.ok) throw new Error('Failed to fetch sample');
                 const blob = await response.blob();
-                const file = new File([blob], "sample_fundus_scan.jpg", { type: "image/jpeg" });
+                const file = new File([blob], "sample_fundus.jpg", { type: "image/jpeg" });
 
                 const dataTransfer = new DataTransfer();
                 dataTransfer.items.add(file);
                 document.getElementById('fileInput').files = dataTransfer.files;
 
-                document.getElementById('imagePreview').src = sampleUrl;
-                document.getElementById('fileName').textContent = "sample_fundus_scan.jpg (Public Domain Fundus Sample)";
+                document.getElementById('imagePreview').src = URL.createObjectURL(blob);
+                document.getElementById('fileName').textContent = "sample_fundus.jpg (Server Sample)";
                 document.getElementById('dropzoneContent').classList.add('hidden');
                 document.getElementById('previewContainer').classList.remove('hidden');
 
@@ -133,7 +135,7 @@
                 document.getElementById('loadingText').textContent = "Waking up cloud AI server & analyzing scan (takes ~20s on first load)...";
             } catch (err) {
                 document.getElementById('loading').classList.add('hidden');
-                alert("Could not load sample image. Please upload an image manually.");
+                alert("Could not load sample image from server. Please upload an image manually.");
             }
         }
 
