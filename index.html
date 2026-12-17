@@ -46,6 +46,13 @@
                     </div>
                 </div>
 
+                <!-- Quick Sample Test Button -->
+                <div class="text-center">
+                    <button type="button" onclick="loadSampleScan()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 text-xs font-semibold rounded-lg transition inline-flex items-center space-x-2">
+                        <span>🔬 Click here to test with a Sample Retinal Scan</span>
+                    </button>
+                </div>
+
                 <!-- Backend URL Configuration -->
                 <div>
                     <label for="apiUrl" class="block text-xs font-medium text-slate-400 mb-1">API Backend URL (Render)</label>
@@ -100,6 +107,33 @@
                     document.getElementById('previewContainer').classList.remove('hidden');
                 }
                 reader.readAsDataURL(file);
+            }
+        }
+
+        async function loadSampleScan() {
+            const sampleUrl = "https://upload.wikimedia.org/wikipedia/commons/9/9f/Fundus_photograph_of_normal_left_eye.jpg";
+            try {
+                document.getElementById('loadingText').textContent = "Loading sample retinal scan...";
+                document.getElementById('loading').classList.remove('hidden');
+
+                const response = await fetch(sampleUrl);
+                const blob = await response.blob();
+                const file = new File([blob], "sample_fundus_scan.jpg", { type: "image/jpeg" });
+
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                document.getElementById('fileInput').files = dataTransfer.files;
+
+                document.getElementById('imagePreview').src = sampleUrl;
+                document.getElementById('fileName').textContent = "sample_fundus_scan.jpg (Public Domain Fundus Sample)";
+                document.getElementById('dropzoneContent').classList.add('hidden');
+                document.getElementById('previewContainer').classList.remove('hidden');
+
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('loadingText').textContent = "Waking up cloud AI server & analyzing scan (takes ~20s on first load)...";
+            } catch (err) {
+                document.getElementById('loading').classList.add('hidden');
+                alert("Could not load sample image. Please upload an image manually.");
             }
         }
 
