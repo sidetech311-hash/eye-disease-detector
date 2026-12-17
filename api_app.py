@@ -39,6 +39,24 @@ try:
     model = tf_keras.models.load_model(MODEL_PATH, compile=False)
 except: pass
 
+def validate_fundus_image(img_bgr):
+    if img_bgr is None:
+        return False, "Could not read image file."
+
+    # Check for bright white/document/logo backgrounds
+    gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+    white_pixel_ratio = np.sum(gray > 240) / gray.size
+    if white_pixel_ratio > 0.35:
+        return False, "Invalid Image: Non-retinal image or logo detected. Please upload a standard eye fundus photograph."
+
+    # Check color dominance (Fundus should have dominant red/orange tones)
+    r_val = np.mean(img_bgr[:, :, 2]) # Red in BGR
+    b_val = np.mean(img_bgr[:, :, 0]) # Blue in BGR
+    if r_val < b_val * 0.95:
+        return False, "Invalid Image: Image lacks retinal color profile. Please upload a circular retinal fundus scan."
+
+    return True, "Valid"
+
 @app.post("/analyze/")
 async def analyze_eye(file: UploadFile = File(...)):
     if model is None: raise HTTPException(status_code=503, detail="Brain loading...")
@@ -46,6 +64,10 @@ async def analyze_eye(file: UploadFile = File(...)):
     with open(temp_path, "wb") as buffer: shutil.copyfileobj(file.file, buffer)
     try:
         orig = cv2.imread(temp_path)
+        is_valid, err_msg = validate_fundus_image(orig)
+        if not is_valid:
+            raise HTTPException(status_code=400, detail=err_msg)
+
         img_res = cv2.resize(orig, (224, 224))
         input_batch = np.expand_dims(tf_keras.applications.efficientnet.preprocess_input(img_res.astype(np.float32)), 0)
         preds = model.predict(input_batch)
