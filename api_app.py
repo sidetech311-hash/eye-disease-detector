@@ -93,8 +93,13 @@ def ping():
 async def get_sample_image():
     from fastapi.responses import Response
     img = np.zeros((512, 512, 3), dtype=np.uint8)
-    cv2.circle(img, (256, 256), 180, (20, 100, 200), -1) # BGR
-    cv2.circle(img, (220, 240), 35, (10, 50, 150), -1)
+    cv2.circle(img, (256, 256), 200, (15, 80, 190), -1) # BGR
+    noise = np.random.randint(0, 30, (512, 512, 3), dtype=np.uint8)
+    img = cv2.add(img, noise)
+    cv2.ellipse(img, (210, 240), (28, 24), 0, 0, 360, (130, 210, 250), -1)
+    cv2.line(img, (210, 240), (90, 80), (10, 20, 110), 4)
+    cv2.line(img, (210, 240), (420, 130), (10, 20, 110), 3)
+    cv2.line(img, (210, 240), (380, 420), (10, 20, 110), 3)
     success, encoded_img = cv2.imencode('.jpg', img)
     if not success:
         raise HTTPException(status_code=500, detail="Could not generate sample image.")
