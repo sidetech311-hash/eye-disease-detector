@@ -21,23 +21,14 @@ app.add_middleware(
 )
 
 MODEL_PATH = "retinal_final_boss.h5"
-MODEL_URL = "https://www.dropbox.com/scl/fi/ruipg8kbuu435c0l73rfp/retinal_disease_model_v2.h5?rlkey=alk3qd9neodv1dehflhej0fcy&st=o71mrala&dl=1"
 
-def download_model():
-    if not os.path.exists(MODEL_PATH) or os.path.getsize(MODEL_PATH) < 10000:
-        try:
-            r = requests.get(MODEL_URL, stream=True)
-            with open(MODEL_PATH, "wb") as f:
-                for chunk in r.iter_content(chunk_size=8192): f.write(chunk)
-        except: pass
-
-download_model()
 model = None
 classes = []
 try:
     with open('class_names.json', 'r') as f: classes = json.load(f)
     model = tf_keras.models.load_model(MODEL_PATH, compile=False)
-except: pass
+except Exception as e:
+    print(f"Error loading model: {e}")
 
 def validate_fundus_image(img_bgr):
     if img_bgr is None:
